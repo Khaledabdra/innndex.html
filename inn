@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق متعدد النوافذ</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f9; }
+        .navbar { display: flex; background: #333; padding: 10px; }
+        .navbar button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #444;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .navbar button.active, .navbar button:hover { background: #008cba; }
+        .tab-content { padding: 20px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* الدردشة */
+        #chat-box {
+            border: 1px solid #ccc;
+            height: 200px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        #chat-input { width: 80%; padding: 5px; }
+        #send-btn { padding: 6px 12px; }
+
+        /* التطبيقات */
+        .app-list { list-style: none; padding: 0; }
+        .app-list li {
+            background: white;
+            margin: 5px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <div class="navbar">
+        <button class="tab-btn active" onclick="showTab('chat', event)">💬 الدردشة</button>
+        <button class="tab-btn" onclick="showTab('apps', event)">📱 التطبيقات</button>
+        <button class="tab-btn" onclick="showTab('settings', event)">⚙️ الإعدادات</button>
+    </div>
+
+    <!-- المحتوى -->
+    <div class="tab-content">
+        <!-- نافذة الدردشة -->
+        <div id="chat-panel" class="tab-panel active">
+            <h2>الدردشة</h2>
+            <div id="chat-box"></div>
+            <input type="text" id="chat-input" placeholder="اكتب رسالة...">
+            <button id="send-btn">إرسال</button>
+        </div>
+
+        <!-- نافذة التطبيقات -->
+        <div id="apps-panel" class="tab-panel">
+            <h2>التطبيقات</h2>
+            <ul class="app-list" id="app-list">
+                <li>📅 التقويم <button onclick="removeApp(this)">❌</button></li>
+                <li>📝 الملاحظات <button onclick="removeApp(this)">❌</button></li>
+            </ul>
+            <input type="text" id="new-app" placeholder="أدخل اسم التطبيق">
+            <button onclick="addApp()">➕ إضافة تطبيق</button>
+        </div>
+
+        <!-- نافذة الإعدادات -->
+        <div id="settings-panel" class="tab-panel">
+            <h2>الإعدادات</h2>
+            <p>⚙️ هذه نافذة الإعدادات.</p>
+        </div>
+    </div>
+
+    <script>
+        // التنقل بين النوافذ
+        function showTab(tabName, event) {
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName + '-panel').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // نظام الدردشة (محلي)
+        const chatBox = document.getElementById("chat-box");
+        const chatInput = document.getElementById("chat-input");
+        const sendBtn = document.getElementById("send-btn");
+
+        function loadMessages() {
+            chatBox.innerHTML = localStorage.getItem("messages") || "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (chatInput.value.trim() !== "") {
+                chatBox.innerHTML += `<p>👤 ${chatInput.value}</p>`;
+                localStorage.setItem("messages", chatBox.innerHTML);
+                chatInput.value = "";
+                loadMessages();
+            }
+        }
+
+        sendBtn.addEventListener("click", sendMessage);
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+
+        loadMessages();
+
+        // التطبيقات
+        function addApp() {
+            const appName = document.getElementById("new-app").value.trim();
+            if (appName) {
+                const li = document.createElement("li");
+                li.innerHTML = `📌 ${appName} <button onclick="removeApp(this)">❌</button>`;
+                document.getElementById("app-list").appendChild(li);
+                document.getElementById("new-app").value = "";
+            }
+        }
+
+        function removeApp(btn) {
+            btn.parentElement.remove();
+        }
+    </script>
+</body>
+</html>
